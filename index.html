@@ -1,0 +1,2204 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brönsted-Sprint</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fffdf7;
+      --surface: #ffffff;
+      --ink: #152033;
+      --muted: #637083;
+      --line: #d8e0ec;
+      --orange: #f28c28;
+      --orange-strong: #dd6d00;
+      --yellow: #ffd166;
+      --blue: #1c6dd0;
+      --blue-deep: #134f98;
+      --blue-soft: #e9f3ff;
+      --success: #157f58;
+      --danger: #c73a31;
+      --shadow: 0 18px 48px rgba(29, 46, 73, 0.12);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 18% 14%, rgba(255, 209, 102, 0.26), transparent 30%),
+        linear-gradient(135deg, #fffdf7 0%, #ffffff 44%, #eef7ff 100%);
+      color: var(--ink);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 18px clamp(16px, 4vw, 44px);
+      border-bottom: 1px solid rgba(216, 224, 236, 0.8);
+      background: rgba(255, 253, 247, 0.88);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background:
+        linear-gradient(145deg, var(--orange), var(--yellow));
+      color: #10213a;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 28px rgba(242, 140, 40, 0.28);
+      font-weight: 900;
+      letter-spacing: 0;
+      flex: 0 0 auto;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.8vw, 2rem);
+      letter-spacing: 0;
+      line-height: 1;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(29, 46, 73, 0.06);
+    }
+
+    .pill.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+    }
+
+    .pill.orange {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #16100a;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+      gap: clamp(16px, 3vw, 28px);
+      padding: clamp(16px, 4vw, 44px);
+      width: min(1240px, 100%);
+      margin: 0 auto;
+    }
+
+    .stage {
+      min-width: 0;
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .mode-card,
+    .panel,
+    .note-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(216, 224, 236, 0.92);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .mode-card {
+      min-height: 320px;
+      padding: clamp(20px, 4vw, 34px);
+      display: grid;
+      align-content: space-between;
+      gap: 24px;
+      text-align: left;
+      overflow: hidden;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .mode-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(140deg, rgba(255, 209, 102, 0.32), transparent 46%),
+        linear-gradient(320deg, rgba(28, 109, 208, 0.18), transparent 50%);
+      z-index: -1;
+    }
+
+    .mode-card.challenge::before {
+      background:
+        linear-gradient(135deg, rgba(28, 109, 208, 0.2), transparent 45%),
+        linear-gradient(315deg, rgba(242, 140, 40, 0.32), transparent 48%);
+    }
+
+    .mode-card h2 {
+      margin: 0;
+      font-size: clamp(1.55rem, 3vw, 2.35rem);
+      line-height: 1.06;
+      letter-spacing: 0;
+    }
+
+    .mode-card p {
+      margin: 12px 0 0;
+      max-width: 34ch;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 1.02rem;
+    }
+
+    .mode-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #fff5d9;
+      color: #7a4300;
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .tag.blue {
+      background: var(--blue-soft);
+      color: var(--blue-deep);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .big-button {
+      min-height: 48px;
+      border: 0;
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      background: var(--ink);
+      color: white;
+      font-weight: 900;
+      box-shadow: 0 14px 26px rgba(21, 32, 51, 0.18);
+    }
+
+    .big-button.primary {
+      background: var(--blue);
+    }
+
+    .big-button.orange {
+      background: var(--orange);
+      color: #1c1408;
+    }
+
+    .big-button:disabled,
+    .pill:disabled,
+    .choice:disabled,
+    .species-card:disabled,
+    .option-card:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .side {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .note-card {
+      padding: 16px;
+    }
+
+    .note-card h2,
+    .note-card h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .facts {
+      display: grid;
+      gap: 10px;
+    }
+
+    .fact {
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--orange);
+      border-radius: var(--radius);
+      padding: 10px 11px;
+      background: #ffffff;
+    }
+
+    .fact.blue {
+      border-left-color: var(--blue);
+    }
+
+    .fact strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .fact span {
+      color: var(--muted);
+      line-height: 1.35;
+      font-size: 0.93rem;
+    }
+
+    .progress-wrap {
+      display: grid;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .progress {
+      height: 10px;
+      border-radius: 999px;
+      background: #e8eef6;
+      overflow: hidden;
+      border: 1px solid #d8e0ec;
+    }
+
+    .progress > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--orange), var(--yellow), var(--blue));
+      transition: width 0.25s ease;
+    }
+
+    .panel {
+      padding: clamp(18px, 4vw, 30px);
+    }
+
+    .task-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .task-title h2 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+      letter-spacing: 0;
+    }
+
+    .task-title p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .level-badge {
+      flex: 0 0 auto;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: var(--blue-soft);
+      color: var(--blue-deep);
+      font-weight: 900;
+      font-size: 0.82rem;
+    }
+
+    .equation {
+      width: 100%;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+      font-size: clamp(1.2rem, 3vw, 1.95rem);
+      font-weight: 900;
+      letter-spacing: 0;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .formula {
+      display: inline-flex;
+      min-height: 34px;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .formula.acid {
+      color: var(--orange-strong);
+    }
+
+    .formula.base {
+      color: var(--blue-deep);
+    }
+
+    .matching-board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .card-column {
+      display: grid;
+      align-content: start;
+      gap: 10px;
+    }
+
+    .column-title {
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .species-card,
+    .option-card,
+    .choice,
+    .role-chip {
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: white;
+      color: var(--ink);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(29, 46, 73, 0.06);
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .species-card:hover,
+    .option-card:hover,
+    .choice:hover,
+    .role-chip:hover {
+      transform: translateY(-1px);
+      border-color: rgba(28, 109, 208, 0.55);
+      box-shadow: 0 12px 24px rgba(29, 46, 73, 0.1);
+    }
+
+    .species-card.selected,
+    .option-card.selected,
+    .choice.selected,
+    .role-chip.selected {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      box-shadow: 0 0 0 3px rgba(28, 109, 208, 0.14);
+    }
+
+    .species-card.matched {
+      border-color: rgba(21, 127, 88, 0.5);
+      background: #eaf8f2;
+      color: #0e5d3f;
+    }
+
+    .species-card.shake,
+    .choice.shake,
+    .option-card.shake {
+      animation: shake 0.32s ease;
+    }
+
+    @keyframes shake {
+      0%,
+      100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+
+    .role-chip {
+      background: #f9fbff;
+      min-height: 56px;
+    }
+
+    .role-chip[data-role="acid"],
+    .role-chip[data-role="conjBase"] {
+      border-bottom: 4px solid var(--orange);
+    }
+
+    .role-chip[data-role="base"],
+    .role-chip[data-role="conjAcid"] {
+      border-bottom: 4px solid var(--blue);
+    }
+
+    .assignment-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .assignment-slot {
+      min-height: 78px;
+      border: 1px dashed #aebbd0;
+      border-radius: var(--radius);
+      background: #fbfdff;
+      padding: 10px;
+      display: grid;
+      align-content: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .assignment-slot strong {
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .assignment-slot span {
+      font-size: 1.05rem;
+      font-weight: 900;
+      min-height: 26px;
+    }
+
+    .species-row,
+    .choice-grid,
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .choice-grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .choice {
+      min-height: 70px;
+      font-size: 1rem;
+    }
+
+    .choice.yes {
+      border-bottom: 4px solid var(--success);
+    }
+
+    .choice.no {
+      border-bottom: 4px solid var(--danger);
+    }
+
+    .complete-board {
+      display: grid;
+      gap: 16px;
+    }
+
+    .blank-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: clamp(1.1rem, 2.7vw, 1.75rem);
+      font-weight: 900;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+    }
+
+    .blank {
+      min-width: min(170px, 42vw);
+      min-height: 50px;
+      border: 2px dashed #aebbd0;
+      border-radius: var(--radius);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      background: #fbfdff;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .blank.filled {
+      border-style: solid;
+      border-color: var(--blue);
+      color: var(--ink);
+      background: var(--blue-soft);
+    }
+
+    .feedback {
+      min-height: 64px;
+      margin-top: 18px;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      line-height: 1.4;
+      font-weight: 800;
+    }
+
+    .feedback.neutral {
+      background: #f7f9fc;
+      border-color: var(--line);
+      color: var(--muted);
+    }
+
+    .feedback.good {
+      background: #eaf8f2;
+      border-color: rgba(21, 127, 88, 0.32);
+      color: #0e5d3f;
+    }
+
+    .feedback.bad {
+      background: #fff0ee;
+      border-color: rgba(199, 58, 49, 0.3);
+      color: #923026;
+    }
+
+    .bottom-actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .ghost-button {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: white;
+      color: var(--ink);
+      padding: 10px 14px;
+      font-weight: 900;
+    }
+
+    .challenge-head {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      min-height: 72px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+      padding: 10px;
+      display: grid;
+      align-content: center;
+      text-align: center;
+      gap: 3px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 900;
+    }
+
+    .stat strong {
+      font-size: clamp(1.4rem, 3vw, 2.1rem);
+      line-height: 1;
+    }
+
+    .timer-bar {
+      height: 12px;
+      border-radius: 999px;
+      background: #e8eef6;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .timer-bar span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--yellow), var(--orange));
+      transition: width 0.18s linear;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .result-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: white;
+      padding: 16px;
+      text-align: center;
+      display: grid;
+      gap: 5px;
+    }
+
+    .result-box strong {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .result-box span {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .leaderboard {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .leader-row {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+      font-weight: 800;
+    }
+
+    .leader-row:first-child {
+      border-color: rgba(242, 140, 40, 0.55);
+      background: #fff8e7;
+    }
+
+    .confetti {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 50;
+    }
+
+    .piece {
+      position: absolute;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      animation: fall 0.95s ease-out forwards;
+    }
+
+    @keyframes fall {
+      from {
+        opacity: 1;
+        transform: translateY(-18px) rotate(0deg);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(120px) rotate(220deg);
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 980px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .top-actions {
+        justify-content: flex-start;
+      }
+
+      .home-grid,
+      .matching-board,
+      .side,
+      .role-grid,
+      .assignment-grid,
+      .species-row,
+      .option-grid,
+      .challenge-head,
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .choice-grid,
+      .choice-grid.two {
+        grid-template-columns: 1fr;
+      }
+
+      .task-head {
+        display: grid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">H+</div>
+        <div>
+          <h1>Brönsted-Sprint</h1>
+          <p>Korrespondierende Paare, Gleichungen und Protonenübergänge</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="pill" id="homeButton" type="button">Start</button>
+        <button class="pill primary" id="practiceButton" type="button">Üben</button>
+        <button class="pill orange" id="challengeButton" type="button">Challenge</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="stage" id="stage" aria-live="polite"></section>
+
+      <aside class="side">
+        <section class="note-card">
+          <h2>Merkkarten</h2>
+          <div class="facts">
+            <div class="fact">
+              <strong>Säure</strong>
+              <span>gibt ein Proton H+ ab.</span>
+            </div>
+            <div class="fact blue">
+              <strong>Base</strong>
+              <span>nimmt ein Proton H+ auf.</span>
+            </div>
+            <div class="fact">
+              <strong>Korrespondierendes Paar</strong>
+              <span>unterscheidet sich um genau ein Proton.</span>
+            </div>
+            <div class="fact blue">
+              <strong>Ampholyt</strong>
+              <span>kann je nach Reaktionspartner Säure oder Base sein.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="note-card">
+          <h3>Typische Stolperstellen</h3>
+          <div class="facts">
+            <div class="fact">
+              <strong>H₂SO₄ / SO₄²⁻</strong>
+              <span>kein direktes Paar, da zwei Protonen Unterschied.</span>
+            </div>
+            <div class="fact blue">
+              <strong>NaCl → Na+ + Cl−</strong>
+              <span>keine Brönsted-Reaktion, kein Protonenübergang.</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+
+    const roleLabels = {
+      acid: "Säure",
+      base: "Base",
+      conjAcid: "korresp. Säure",
+      conjBase: "korresp. Base"
+    };
+
+    const pairTasks = [
+      {
+        type: "pair",
+        title: "Paare zuordnen",
+        prompt: "Wähle jeweils zwei Teilchen, die zusammen ein korrespondierendes Säure-Base-Paar bilden.",
+        level: "Level 1",
+        pairs: [
+          ["HCl", "Cl−"],
+          ["NH₄+", "NH₃"],
+          ["H₃O+", "H₂O"],
+          ["H₂O", "OH−"]
+        ],
+        explanation: "Korrespondierende Paare unterscheiden sich immer um genau ein Proton."
+      },
+      {
+        type: "pair",
+        title: "Mehrprotonige Säuren",
+        prompt: "Ordne direkte Paare zu. Achtung: Nur ein Proton Unterschied zählt.",
+        level: "Level 2",
+        pairs: [
+          ["H₂SO₄", "HSO₄−"],
+          ["HSO₄−", "SO₄²−"],
+          ["H₂CO₃", "HCO₃−"],
+          ["HCO₃−", "CO₃²−"]
+        ],
+        explanation: "Bei mehrprotonigen Säuren wird jedes Proton schrittweise abgegeben."
+      }
+    ];
+
+    const roleTasks = [
+      {
+        type: "roles",
+        title: "Rollen markieren",
+        prompt: "Ordne die vier Rollen zur Reaktion zu.",
+        level: "Level 1",
+        equation: "HCl + H₂O → H₃O+ + Cl−",
+        species: ["HCl", "H₂O", "H₃O+", "Cl−"],
+        correct: { acid: "HCl", base: "H₂O", conjAcid: "H₃O+", conjBase: "Cl−" },
+        explanation: "HCl gibt H+ an H₂O ab. Dadurch entstehen H₃O+ und Cl−."
+      },
+      {
+        type: "roles",
+        title: "Ammoniak in Wasser",
+        prompt: "Bestimme Säure, Base und die korrespondierenden Teilchen.",
+        level: "Level 2",
+        equation: "NH₃ + H₂O ⇌ NH₄+ + OH−",
+        species: ["NH₃", "H₂O", "NH₄+", "OH−"],
+        correct: { acid: "H₂O", base: "NH₃", conjAcid: "NH₄+", conjBase: "OH−" },
+        explanation: "NH₃ nimmt ein Proton auf, Wasser gibt eins ab."
+      },
+      {
+        type: "roles",
+        title: "Hydrogencarbonat",
+        prompt: "Achte darauf, welches Teilchen das Proton abgibt.",
+        level: "Level 3",
+        equation: "HCO₃− + H₂O ⇌ CO₃²− + H₃O+",
+        species: ["HCO₃−", "H₂O", "CO₃²−", "H₃O+"],
+        correct: { acid: "HCO₃−", base: "H₂O", conjAcid: "H₃O+", conjBase: "CO₃²−" },
+        explanation: "HCO₃− gibt hier ein Proton an Wasser ab und wirkt als Säure."
+      }
+    ];
+
+    const reactionTasks = [
+      {
+        type: "reaction",
+        title: "Reaktion beurteilen",
+        prompt: "Liegt eine Brönsted-Säure-Base-Reaktion vor?",
+        level: "Level 1",
+        equation: "HNO₃ + H₂O → H₃O+ + NO₃−",
+        correct: true,
+        explanation: "Ja. HNO₃ gibt ein Proton an Wasser ab."
+      },
+      {
+        type: "reaction",
+        title: "Nur Ionen oder Protonen?",
+        prompt: "Liegt eine Brönsted-Säure-Base-Reaktion vor?",
+        level: "Level 1",
+        equation: "NaCl → Na+ + Cl−",
+        correct: false,
+        explanation: "Nein. Es werden Ionen getrennt, aber kein Proton übertragen."
+      },
+      {
+        type: "reaction",
+        title: "Fällung erkennen",
+        prompt: "Liegt eine Brönsted-Säure-Base-Reaktion vor?",
+        level: "Level 2",
+        equation: "Ag+ + Cl− → AgCl",
+        correct: false,
+        explanation: "Nein. Das ist eine Fällungsreaktion ohne Protonenübergang."
+      },
+      {
+        type: "reaction",
+        title: "Autoprotolyse",
+        prompt: "Liegt eine Brönsted-Säure-Base-Reaktion vor?",
+        level: "Level 2",
+        equation: "H₂O + H₂O ⇌ H₃O+ + OH−",
+        correct: true,
+        explanation: "Ja. Ein Wassermolekül gibt H+ ab, das andere nimmt H+ auf."
+      }
+    ];
+
+    const completeTasks = [
+      {
+        type: "complete",
+        title: "Gleichung vervollständigen",
+        prompt: "Setze die passenden Produkte ein.",
+        level: "Level 1",
+        before: "CH₃COOH + H₂O ⇌",
+        after: "",
+        blanks: 2,
+        correct: ["CH₃COO−", "H₃O+"],
+        options: ["CH₃COO−", "H₃O+", "OH−", "CH₃COOH₂+"],
+        explanation: "Essigsäure gibt H+ an Wasser ab."
+      },
+      {
+        type: "complete",
+        title: "Base reagiert mit Wasser",
+        prompt: "Wähle die Produkte der Protonenübertragung.",
+        level: "Level 2",
+        before: "NH₃ + H₂O ⇌",
+        after: "",
+        blanks: 2,
+        correct: ["NH₄+", "OH−"],
+        options: ["NH₄+", "OH−", "NH₂−", "H₃O+"],
+        explanation: "Ammoniak nimmt H+ auf, Wasser wird zu OH−."
+      },
+      {
+        type: "complete",
+        title: "Schwefelsäure schrittweise",
+        prompt: "Setze die direkten Produkte der ersten Protonenabgabe ein.",
+        level: "Level 3",
+        before: "H₂SO₄ + H₂O →",
+        after: "",
+        blanks: 2,
+        correct: ["HSO₄−", "H₃O+"],
+        options: ["HSO₄−", "SO₄²−", "H₃O+", "OH−"],
+        explanation: "In diesem Schritt gibt H₂SO₄ ein Proton ab, nicht zwei."
+      }
+    ];
+
+    const errorTasks = [
+      {
+        type: "error",
+        title: "Fehler finden",
+        prompt: "Ist die Zuordnung ein direktes korrespondierendes Paar?",
+        level: "Level 2",
+        pair: ["H₂SO₄", "SO₄²−"],
+        correct: false,
+        fix: "H₂SO₄ / HSO₄− oder HSO₄− / SO₄²−",
+        explanation: "H₂SO₄ und SO₄²− unterscheiden sich um zwei Protonen."
+      },
+      {
+        type: "error",
+        title: "Fehler finden",
+        prompt: "Ist die Zuordnung ein direktes korrespondierendes Paar?",
+        level: "Level 1",
+        pair: ["NH₄+", "NH₃"],
+        correct: true,
+        fix: "",
+        explanation: "Ja. NH₄+ kann ein Proton abgeben und wird zu NH₃."
+      },
+      {
+        type: "error",
+        title: "Fehler finden",
+        prompt: "Ist die Zuordnung ein direktes korrespondierendes Paar?",
+        level: "Level 3",
+        pair: ["HCO₃−", "CO₃²−"],
+        correct: true,
+        fix: "",
+        explanation: "Ja. HCO₃− und CO₃²− unterscheiden sich um genau ein Proton."
+      }
+    ];
+
+    const practiceTasks = [
+      pairTasks[0],
+      roleTasks[0],
+      reactionTasks[0],
+      completeTasks[0],
+      reactionTasks[1],
+      pairTasks[1],
+      roleTasks[1],
+      errorTasks[0],
+      completeTasks[1],
+      reactionTasks[2],
+      roleTasks[2],
+      completeTasks[2],
+      reactionTasks[3],
+      errorTasks[2]
+    ];
+
+    const challengePool = [
+      {
+        q: "Korrespondierende Base zu HSO₄−?",
+        options: ["SO₄²−", "H₂SO₄", "H₃O+", "OH−"],
+        answer: "SO₄²−",
+        hint: "Ein Proton weniger."
+      },
+      {
+        q: "Korrespondierende Säure zu NH₃?",
+        options: ["NH₄+", "NH₂−", "NO₃−", "H₃O+"],
+        answer: "NH₄+",
+        hint: "Ein Proton mehr."
+      },
+      {
+        q: "Ist NaCl → Na+ + Cl− eine Brönsted-Reaktion?",
+        options: ["Nein", "Ja"],
+        answer: "Nein",
+        hint: "Kein H+ wird übertragen."
+      },
+      {
+        q: "Welche Rolle hat H₂O in: HCl + H₂O → H₃O+ + Cl−?",
+        options: ["Base", "Säure", "korresp. Base", "keine Rolle"],
+        answer: "Base",
+        hint: "Wasser nimmt H+ auf."
+      },
+      {
+        q: "Produktpaar bei CH₃COOH + H₂O?",
+        options: ["CH₃COO− + H₃O+", "CH₃COO− + OH−", "CH₃COOH₂+ + OH−", "CH₄ + H₂O"],
+        answer: "CH₃COO− + H₃O+",
+        hint: "Essigsäure gibt H+ ab."
+      },
+      {
+        q: "Direktes Paar zu H₂CO₃?",
+        options: ["HCO₃−", "CO₃²−", "H₃O+", "OH−"],
+        answer: "HCO₃−",
+        hint: "Nur ein H+ weniger."
+      },
+      {
+        q: "Ist Ag+ + Cl− → AgCl eine Brönsted-Reaktion?",
+        options: ["Nein", "Ja"],
+        answer: "Nein",
+        hint: "Fällung, keine Protonenübertragung."
+      },
+      {
+        q: "Welche Rolle hat NH₃ in: NH₃ + H₂O ⇌ NH₄+ + OH−?",
+        options: ["Base", "Säure", "korresp. Base", "korresp. Säure"],
+        answer: "Base",
+        hint: "NH₃ nimmt H+ auf."
+      },
+      {
+        q: "Korrespondierende Säure zu OH−?",
+        options: ["H₂O", "H₃O+", "O²−", "H₂O₂"],
+        answer: "H₂O",
+        hint: "Ein H+ mehr."
+      },
+      {
+        q: "Welches Schwefelsäure-Paar ist direkt?",
+        options: ["H₂SO₄ / HSO₄−", "H₂SO₄ / SO₄²−", "H₂O / O²−", "H₃O+ / OH−"],
+        answer: "H₂SO₄ / HSO₄−",
+        hint: "Genau ein Proton Unterschied."
+      },
+      {
+        q: "Korrespondierende Base zu H₃O+?",
+        options: ["H₂O", "OH−", "H+", "O²−"],
+        answer: "H₂O",
+        hint: "H₃O+ gibt ein Proton ab."
+      },
+      {
+        q: "Korrespondierende Säure zu H₂O?",
+        options: ["H₃O+", "OH−", "H₂O₂", "O²−"],
+        answer: "H₃O+",
+        hint: "Ein Proton mehr."
+      },
+      {
+        q: "Korrespondierende Base zu H₂O?",
+        options: ["OH−", "H₃O+", "H₂", "O₂"],
+        answer: "OH−",
+        hint: "Ein Proton weniger."
+      },
+      {
+        q: "Korrespondierende Säure zu Cl−?",
+        options: ["HCl", "Cl₂", "HClO", "NaCl"],
+        answer: "HCl",
+        hint: "Cl− nimmt ein Proton auf."
+      },
+      {
+        q: "Korrespondierende Base zu CH₃COOH?",
+        options: ["CH₃COO−", "CH₃COOH₂+", "CH₄", "CO₂"],
+        answer: "CH₃COO−",
+        hint: "Essigsäure gibt H+ ab."
+      },
+      {
+        q: "Korrespondierende Säure zu CH₃COO−?",
+        options: ["CH₃COOH", "CH₃COO²−", "CH₃OH", "H₃O+"],
+        answer: "CH₃COOH",
+        hint: "Acetat nimmt H+ auf."
+      },
+      {
+        q: "Korrespondierende Säure zu CO₃²−?",
+        options: ["HCO₃−", "H₂CO₃", "CO₂", "H₃O+"],
+        answer: "HCO₃−",
+        hint: "Ein Proton mehr."
+      },
+      {
+        q: "Korrespondierende Base zu HCO₃−?",
+        options: ["CO₃²−", "H₂CO₃", "CO₂", "OH−"],
+        answer: "CO₃²−",
+        hint: "Ein Proton weniger."
+      },
+      {
+        q: "Korrespondierende Säure zu HCO₃−?",
+        options: ["H₂CO₃", "CO₃²−", "H₃O+", "CO₂"],
+        answer: "H₂CO₃",
+        hint: "HCO₃− kann auch ein Proton aufnehmen."
+      },
+      {
+        q: "Korrespondierende Base zu NH₄+?",
+        options: ["NH₃", "NH₂−", "NO₃−", "OH−"],
+        answer: "NH₃",
+        hint: "NH₄+ gibt ein Proton ab."
+      },
+      {
+        q: "Ist HCl + NH₃ → NH₄+ + Cl− eine Brönsted-Reaktion?",
+        options: ["Ja", "Nein"],
+        answer: "Ja",
+        hint: "HCl gibt H+ an NH₃ ab."
+      },
+      {
+        q: "Welche Rolle hat HCl in: HCl + NH₃ → NH₄+ + Cl−?",
+        options: ["Säure", "Base", "korresp. Säure", "korresp. Base"],
+        answer: "Säure",
+        hint: "HCl gibt H+ ab."
+      },
+      {
+        q: "Welche Rolle hat Cl− in: HCl + NH₃ → NH₄+ + Cl−?",
+        options: ["korresp. Base", "Base", "Säure", "korresp. Säure"],
+        answer: "korresp. Base",
+        hint: "Cl− entsteht aus der Säure HCl."
+      },
+      {
+        q: "Produktpaar bei HCl + H₂O?",
+        options: ["H₃O+ + Cl−", "OH− + Cl−", "HClO + H₂", "H₂ + OCl−"],
+        answer: "H₃O+ + Cl−",
+        hint: "HCl gibt H+ an Wasser ab."
+      },
+      {
+        q: "Produktpaar bei HCO₃− + H₂O ⇌ ?",
+        options: ["CO₃²− + H₃O+", "H₂CO₃ + OH−", "CO₂ + OH−", "HCO₃− + H₃O+"],
+        answer: "CO₃²− + H₃O+",
+        hint: "Hier gibt HCO₃− ein Proton ab."
+      },
+      {
+        q: "Produktpaar bei HSO₄− + H₂O ⇌ ?",
+        options: ["SO₄²− + H₃O+", "H₂SO₄ + OH−", "SO₄²− + OH−", "H₂SO₄ + H₃O+"],
+        answer: "SO₄²− + H₃O+",
+        hint: "Hier wirkt HSO₄− als Säure."
+      },
+      {
+        q: "Kann HSO₄− als Ampholyt wirken?",
+        options: ["Ja", "Nein"],
+        answer: "Ja",
+        hint: "HSO₄− kann H+ abgeben oder aufnehmen."
+      },
+      {
+        q: "Kann H₂O als Ampholyt wirken?",
+        options: ["Ja", "Nein"],
+        answer: "Ja",
+        hint: "Wasser kann H+ abgeben oder aufnehmen."
+      },
+      {
+        q: "Welches Salpetersäure-Paar ist direkt?",
+        options: ["HNO₃ / NO₃−", "HNO₃ / NO₂−", "NO₃− / OH−", "H₃O+ / NO₃−"],
+        answer: "HNO₃ / NO₃−",
+        hint: "HNO₃ gibt genau ein Proton ab."
+      },
+      {
+        q: "Ist H₃O+ / OH− ein direktes korrespondierendes Paar?",
+        options: ["Nein", "Ja"],
+        answer: "Nein",
+        hint: "Sie unterscheiden sich nicht um genau ein Proton."
+      },
+      {
+        q: "Ist H₂O / OH− ein direktes korrespondierendes Paar?",
+        options: ["Ja", "Nein"],
+        answer: "Ja",
+        hint: "H₂O gibt ein Proton ab und wird zu OH−."
+      },
+      {
+        q: "Ist H₂CO₃ / CO₃²− ein direktes korrespondierendes Paar?",
+        options: ["Nein", "Ja"],
+        answer: "Nein",
+        hint: "Das sind zwei Protonen Unterschied."
+      },
+      {
+        q: "Welche Rolle hat H₂O in: HNO₃ + H₂O → H₃O+ + NO₃−?",
+        options: ["Base", "Säure", "korresp. Base", "korresp. Säure"],
+        answer: "Base",
+        hint: "Wasser nimmt H+ auf."
+      },
+      {
+        q: "Welche Rolle hat NO₃− in: HNO₃ + H₂O → H₃O+ + NO₃−?",
+        options: ["korresp. Base", "Base", "Säure", "korresp. Säure"],
+        answer: "korresp. Base",
+        hint: "NO₃− entsteht aus HNO₃."
+      },
+      {
+        q: "Welche Rolle hat H₃O+ in: HNO₃ + H₂O → H₃O+ + NO₃−?",
+        options: ["korresp. Säure", "Säure", "Base", "korresp. Base"],
+        answer: "korresp. Säure",
+        hint: "H₃O+ entsteht aus der Base H₂O."
+      },
+      {
+        q: "In NH₃ + H₂O ⇌ NH₄+ + OH−: korrespondierende Base zu H₂O?",
+        options: ["OH−", "NH₃", "NH₄+", "H₃O+"],
+        answer: "OH−",
+        hint: "H₂O gibt H+ ab."
+      },
+      {
+        q: "In NH₃ + H₂O ⇌ NH₄+ + OH−: korrespondierende Säure zu NH₃?",
+        options: ["NH₄+", "OH−", "NH₂−", "H₃O+"],
+        answer: "NH₄+",
+        hint: "NH₃ nimmt H+ auf."
+      },
+      {
+        q: "Welche Rolle hat OH− in: NH₃ + H₂O ⇌ NH₄+ + OH−?",
+        options: ["korresp. Base", "Base", "Säure", "korresp. Säure"],
+        answer: "korresp. Base",
+        hint: "OH− entsteht aus der Säure H₂O."
+      },
+      {
+        q: "Ist HCO₃− + H₃O+ → H₂CO₃ + H₂O eine Brönsted-Reaktion?",
+        options: ["Ja", "Nein"],
+        answer: "Ja",
+        hint: "H₃O+ gibt H+ an HCO₃− ab."
+      },
+      {
+        q: "Welche Rolle hat HCO₃− in: HCO₃− + H₃O+ → H₂CO₃ + H₂O?",
+        options: ["Base", "Säure", "korresp. Base", "korresp. Säure"],
+        answer: "Base",
+        hint: "HCO₃− nimmt H+ auf."
+      },
+      {
+        q: "Welche Rolle hat H₃O+ in: HCO₃− + H₃O+ → H₂CO₃ + H₂O?",
+        options: ["Säure", "Base", "korresp. Base", "korresp. Säure"],
+        answer: "Säure",
+        hint: "H₃O+ gibt H+ ab."
+      },
+      {
+        q: "Produktpaar bei NH₄+ + OH− → ?",
+        options: ["NH₃ + H₂O", "NH₃ + H₃O+", "NH₂− + H₂O", "NH₄OH + H+"],
+        answer: "NH₃ + H₂O",
+        hint: "NH₄+ gibt H+ an OH− ab."
+      },
+      {
+        q: "Welche Rolle hat OH− in: NH₄+ + OH− → NH₃ + H₂O?",
+        options: ["Base", "Säure", "korresp. Base", "korresp. Säure"],
+        answer: "Base",
+        hint: "OH− nimmt H+ auf."
+      },
+      {
+        q: "Welche Rolle hat NH₄+ in: NH₄+ + OH− → NH₃ + H₂O?",
+        options: ["Säure", "Base", "korresp. Base", "korresp. Säure"],
+        answer: "Säure",
+        hint: "NH₄+ gibt H+ ab."
+      },
+      {
+        q: "Ist NH₄+ / NH₂− ein direktes korrespondierendes Paar?",
+        options: ["Nein", "Ja"],
+        answer: "Nein",
+        hint: "Das sind zwei Protonen Unterschied."
+      },
+      {
+        q: "Ist CH₃COOH / CH₃COO− ein direktes Paar?",
+        options: ["Ja", "Nein"],
+        answer: "Ja",
+        hint: "Genau ein Proton Unterschied."
+      },
+      {
+        q: "Wenn ein Teilchen H+ abgibt, entsteht seine ...",
+        options: ["korrespondierende Base", "korrespondierende Säure", "neutrale Lösung", "Fällung"],
+        answer: "korrespondierende Base",
+        hint: "Nach der Abgabe fehlt ein Proton."
+      },
+      {
+        q: "Wenn ein Teilchen H+ aufnimmt, entsteht seine ...",
+        options: ["korrespondierende Säure", "korrespondierende Base", "Oxidationsform", "Salzlösung"],
+        answer: "korrespondierende Säure",
+        hint: "Nach der Aufnahme ist ein Proton mehr vorhanden."
+      },
+      {
+        q: "Welches Teilchen kann als Ampholyt auftreten?",
+        options: ["HCO₃−", "Na+", "Cl−", "Ag+"],
+        answer: "HCO₃−",
+        hint: "HCO₃− kann H+ abgeben oder aufnehmen."
+      }
+    ];
+
+    const app = {
+      view: "home",
+      practiceIndex: 0,
+      practiceDone: 0,
+      selectedPair: [],
+      pairRightOrder: null,
+      roleSpeciesOrder: null,
+      matchedIds: new Set(),
+      feedback: { type: "neutral", text: "Bereit, wenn du es bist." },
+      activeRole: null,
+      roleAnswers: {},
+      blankAnswers: [],
+      selectedOptions: [],
+      canAdvance: false,
+      challenge: {
+        active: false,
+        score: 0,
+        streak: 0,
+        correct: 0,
+        total: 0,
+        time: 90,
+        duration: 90,
+        current: null,
+        queue: [],
+        timer: null,
+        feedback: ""
+      }
+    };
+
+    function shuffle(items) {
+      return [...items].sort(() => Math.random() - 0.5);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function formula(value, className = "") {
+      return `<span class="formula ${className}">${escapeHtml(value)}</span>`;
+    }
+
+    function setView(view) {
+      stopChallengeTimer();
+      app.view = view;
+      if (view === "practice") {
+        startPractice();
+      } else if (view === "challenge") {
+        renderChallengeStart();
+        return;
+      } else {
+        render();
+      }
+    }
+
+    function startPractice() {
+      app.practiceIndex = 0;
+      app.practiceDone = 0;
+      resetTaskState();
+      render();
+    }
+
+    function resetTaskState() {
+      app.selectedPair = [];
+      app.pairRightOrder = null;
+      app.roleSpeciesOrder = null;
+      app.matchedIds = new Set();
+      app.feedback = { type: "neutral", text: "Bearbeite die Aufgabe und prüfe danach deine Lösung." };
+      app.activeRole = null;
+      app.roleAnswers = {};
+      app.blankAnswers = [];
+      app.selectedOptions = [];
+      app.canAdvance = false;
+    }
+
+    function render() {
+      const stage = $("#stage");
+      if (app.view === "home") {
+        stage.innerHTML = homeTemplate();
+        bindHome();
+        return;
+      }
+
+      if (app.view === "practice") {
+        stage.innerHTML = practiceTemplate();
+        bindPracticeTask();
+        return;
+      }
+
+      if (app.view === "results") {
+        stage.innerHTML = resultTemplate();
+        bindResults();
+      }
+    }
+
+    function homeTemplate() {
+      return `
+        <div class="home-grid">
+          <article class="mode-card">
+            <div>
+              <span class="tag">10-12 Minuten</span>
+              <h2>Übungsrunde</h2>
+              <p>Gemischte Aufgaben mit direktem Feedback: Paare, Rollen, Gleichungen und echte Säure-Base-Reaktionen.</p>
+              <div class="mode-meta">
+                <span class="tag blue">14 Aufgaben</span>
+                <span class="tag">mit Erklärung</span>
+              </div>
+            </div>
+            <div class="action-row">
+              <button class="big-button primary" id="startPractice" type="button">Übungsrunde starten</button>
+            </div>
+          </article>
+
+          <article class="mode-card challenge">
+            <div>
+              <span class="tag blue">90 Sekunden</span>
+              <h2>Protonen-Sprint</h2>
+              <p>Kurze Entscheidungsfragen, Punkte, Streaks und eine lokale Bestenliste für den kleinen Wettbewerb.</p>
+              <div class="mode-meta">
+                <span class="tag">Streak-Bonus</span>
+                <span class="tag blue">Highscore</span>
+              </div>
+            </div>
+            <div class="action-row">
+              <button class="big-button orange" id="startChallengeHome" type="button">Challenge starten</button>
+            </div>
+          </article>
+        </div>
+      `;
+    }
+
+    function progressPercent() {
+      return Math.round((app.practiceIndex / practiceTasks.length) * 100);
+    }
+
+    function practiceTemplate() {
+      const task = practiceTasks[app.practiceIndex];
+      if (!task) {
+        app.view = "results";
+        return resultTemplate();
+      }
+
+      return `
+        <div class="progress-wrap">
+          <div class="progress-top">
+            <span>Aufgabe ${app.practiceIndex + 1} von ${practiceTasks.length}</span>
+            <span>${progressPercent()}%</span>
+          </div>
+          <div class="progress" aria-hidden="true"><span style="width: ${progressPercent()}%"></span></div>
+        </div>
+        <section class="panel">
+          ${taskHeader(task)}
+          ${taskBody(task)}
+          ${feedbackTemplate()}
+          <div class="bottom-actions">
+            <button class="ghost-button" id="backToHome" type="button">Zurück zum Start</button>
+            <div class="action-row">
+              <button class="ghost-button" id="resetTask" type="button">Aufgabe neu</button>
+              <button class="big-button primary" id="nextTask" type="button" ${app.canAdvance ? "" : "disabled"}>${app.practiceIndex === practiceTasks.length - 1 ? "Auswertung" : "Weiter"}</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function taskHeader(task) {
+      return `
+        <div class="task-head">
+          <div class="task-title">
+            <h2>${escapeHtml(task.title)}</h2>
+            <p>${escapeHtml(task.prompt)}</p>
+          </div>
+          <span class="level-badge">${escapeHtml(task.level)}</span>
+        </div>
+      `;
+    }
+
+    function taskBody(task) {
+      if (task.type === "pair") return pairTemplate(task);
+      if (task.type === "roles") return rolesTemplate(task);
+      if (task.type === "reaction") return reactionTemplate(task);
+      if (task.type === "complete") return completeTemplate(task);
+      if (task.type === "error") return errorTemplate(task);
+      return "";
+    }
+
+    function pairTemplate(task) {
+      const left = task.pairs.map((pair, index) => ({ id: `l-${index}`, value: pair[0], match: `r-${index}` }));
+      if (!app.pairRightOrder) {
+        app.pairRightOrder = shuffle(task.pairs.map((pair, index) => ({ id: `r-${index}`, value: pair[1], match: `l-${index}` })));
+      }
+      const right = app.pairRightOrder;
+      const card = (item, side) => {
+        const selected = app.selectedPair.some((entry) => entry.id === item.id);
+        const matched = app.matchedIds.has(item.id);
+        return `
+          <button class="species-card ${selected ? "selected" : ""} ${matched ? "matched" : ""}" type="button"
+            data-pair-id="${item.id}" data-match="${item.match}" data-side="${side}" ${matched ? "disabled" : ""}>
+            ${formula(item.value, side === "left" ? "acid" : "base")}
+          </button>
+        `;
+      };
+
+      return `
+        <div class="matching-board">
+          <div class="card-column">
+            <div class="column-title">Säure oder korresp. Säure</div>
+            ${left.map((item) => card(item, "left")).join("")}
+          </div>
+          <div class="card-column">
+            <div class="column-title">Base oder korresp. Base</div>
+            ${right.map((item) => card(item, "right")).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function rolesTemplate(task) {
+      const roleButtons = Object.entries(roleLabels).map(([key, label]) => `
+        <button class="role-chip ${app.activeRole === key ? "selected" : ""}" type="button" data-role="${key}">
+          ${escapeHtml(label)}
+        </button>
+      `).join("");
+
+      const slots = Object.entries(roleLabels).map(([key, label]) => `
+        <div class="assignment-slot">
+          <strong>${escapeHtml(label)}</strong>
+          <span>${app.roleAnswers[key] ? formula(app.roleAnswers[key]) : "—"}</span>
+        </div>
+      `).join("");
+
+      if (!app.roleSpeciesOrder) {
+        app.roleSpeciesOrder = shuffle(task.species);
+        if (app.roleSpeciesOrder.every((item, index) => item === task.species[index])) {
+          app.roleSpeciesOrder.push(app.roleSpeciesOrder.shift());
+        }
+      }
+
+      const species = app.roleSpeciesOrder.map((item) => `
+        <button class="species-card" type="button" data-species="${escapeHtml(item)}">${formula(item)}</button>
+      `).join("");
+
+      return `
+        <div class="equation">${formula(task.equation)}</div>
+        <div class="role-grid">${roleButtons}</div>
+        <div class="assignment-grid">${slots}</div>
+        <div class="species-row">${species}</div>
+        <div class="bottom-actions">
+          <button class="ghost-button" id="clearRoles" type="button">Zuordnung löschen</button>
+          <button class="big-button primary" id="checkRoles" type="button">Prüfen</button>
+        </div>
+      `;
+    }
+
+    function reactionTemplate(task) {
+      return `
+        <div class="equation">${formula(task.equation)}</div>
+        <div class="choice-grid two">
+          <button class="choice yes" type="button" data-reaction="true">Ja</button>
+          <button class="choice no" type="button" data-reaction="false">Nein</button>
+        </div>
+      `;
+    }
+
+    function completeTemplate(task) {
+      const blanks = Array.from({ length: task.blanks }, (_, index) => `
+        <button class="blank ${app.blankAnswers[index] ? "filled" : ""}" type="button" data-blank="${index}">
+          ${app.blankAnswers[index] ? formula(app.blankAnswers[index]) : `Produkt ${index + 1}`}
+        </button>
+      `).join(`<span>+</span>`);
+
+      const options = task.options.map((item) => `
+        <button class="option-card ${app.selectedOptions.includes(item) ? "selected" : ""}" type="button" data-option="${escapeHtml(item)}" ${app.selectedOptions.includes(item) ? "disabled" : ""}>
+          ${formula(item)}
+        </button>
+      `).join("");
+
+      return `
+        <div class="complete-board">
+          <div class="blank-row">
+            <span>${escapeHtml(task.before)}</span>
+            ${blanks}
+            ${task.after ? `<span>${escapeHtml(task.after)}</span>` : ""}
+          </div>
+          <div class="option-grid">${options}</div>
+          <div class="bottom-actions">
+            <button class="ghost-button" id="clearComplete" type="button">Leeren</button>
+            <button class="big-button primary" id="checkComplete" type="button">Prüfen</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function errorTemplate(task) {
+      return `
+        <div class="equation">${formula(task.pair[0])}<span>/</span>${formula(task.pair[1])}</div>
+        <div class="choice-grid two">
+          <button class="choice yes" type="button" data-error="true">Ja, direktes Paar</button>
+          <button class="choice no" type="button" data-error="false">Nein, Fehler</button>
+        </div>
+      `;
+    }
+
+    function feedbackTemplate() {
+      return `<div class="feedback ${app.feedback.type}">${escapeHtml(app.feedback.text)}</div>`;
+    }
+
+    function bindHome() {
+      $("#startPractice")?.addEventListener("click", () => setView("practice"));
+      $("#startChallengeHome")?.addEventListener("click", () => setView("challenge"));
+    }
+
+    function bindPracticeTask() {
+      $("#backToHome")?.addEventListener("click", () => setView("home"));
+      $("#resetTask")?.addEventListener("click", () => {
+        resetTaskState();
+        render();
+      });
+      $("#nextTask")?.addEventListener("click", () => {
+        app.practiceIndex += 1;
+        if (app.practiceIndex >= practiceTasks.length) {
+          app.view = "results";
+          render();
+          return;
+        }
+        resetTaskState();
+        render();
+      });
+
+      const task = practiceTasks[app.practiceIndex];
+      if (task.type === "pair") bindPair(task);
+      if (task.type === "roles") bindRoles(task);
+      if (task.type === "reaction") bindReaction(task);
+      if (task.type === "complete") bindComplete(task);
+      if (task.type === "error") bindError(task);
+    }
+
+    function bindPair(task) {
+      document.querySelectorAll("[data-pair-id]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const item = {
+            id: button.dataset.pairId,
+            match: button.dataset.match,
+            side: button.dataset.side
+          };
+          if (app.selectedPair.some((entry) => entry.id === item.id)) {
+            app.selectedPair = app.selectedPair.filter((entry) => entry.id !== item.id);
+            render();
+            return;
+          }
+          if (app.selectedPair.length === 1 && app.selectedPair[0].side === item.side) {
+            app.selectedPair = [item];
+            render();
+            return;
+          }
+          app.selectedPair.push(item);
+          if (app.selectedPair.length === 2) {
+            const [first, second] = app.selectedPair;
+            if (first.match === second.id && second.match === first.id) {
+              app.matchedIds.add(first.id);
+              app.matchedIds.add(second.id);
+              app.selectedPair = [];
+              app.feedback = { type: "good", text: "Richtiges Paar. Genau ein Proton Unterschied." };
+              if (app.matchedIds.size === task.pairs.length * 2) {
+                app.feedback = { type: "good", text: task.explanation };
+                app.canAdvance = true;
+                popConfetti(16);
+              }
+            } else {
+              app.feedback = { type: "bad", text: "Noch nicht. Prüfe: Unterscheiden sich die Teilchen um genau ein H+?" };
+              app.selectedPair = [];
+            }
+          }
+          render();
+        });
+      });
+    }
+
+    function bindRoles(task) {
+      document.querySelectorAll("[data-role]").forEach((button) => {
+        button.addEventListener("click", () => {
+          app.activeRole = button.dataset.role;
+          app.feedback = { type: "neutral", text: "Wähle nun das passende Teilchen aus der Gleichung." };
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-species]").forEach((button) => {
+        button.addEventListener("click", () => {
+          if (!app.activeRole) {
+            app.feedback = { type: "neutral", text: "Wähle zuerst eine Rolle aus." };
+            render();
+            return;
+          }
+          app.roleAnswers[app.activeRole] = button.dataset.species;
+          app.activeRole = null;
+          app.feedback = { type: "neutral", text: "Zuordnung gesetzt. Fülle die übrigen Rollen aus und prüfe." };
+          render();
+        });
+      });
+
+      $("#clearRoles")?.addEventListener("click", () => {
+        app.roleAnswers = {};
+        app.activeRole = null;
+        app.feedback = { type: "neutral", text: "Zuordnung gelöscht." };
+        render();
+      });
+
+      $("#checkRoles")?.addEventListener("click", () => {
+        const allFilled = Object.keys(roleLabels).every((role) => app.roleAnswers[role]);
+        if (!allFilled) {
+          app.feedback = { type: "bad", text: "Es fehlen noch Rollen." };
+          render();
+          return;
+        }
+        const isCorrect = Object.entries(task.correct).every(([role, value]) => app.roleAnswers[role] === value);
+        if (isCorrect) {
+          app.feedback = { type: "good", text: task.explanation };
+          app.canAdvance = true;
+          popConfetti(14);
+        } else {
+          app.feedback = { type: "bad", text: "Noch nicht korrekt. Suche zuerst, wer H+ abgibt und wer H+ aufnimmt." };
+        }
+        render();
+      });
+    }
+
+    function bindReaction(task) {
+      document.querySelectorAll("[data-reaction]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const answer = button.dataset.reaction === "true";
+          if (answer === task.correct) {
+            app.feedback = { type: "good", text: task.explanation };
+            app.canAdvance = true;
+            popConfetti(10);
+          } else {
+            app.feedback = { type: "bad", text: "Noch nicht. Entscheidend ist, ob ein Proton H+ übertragen wird." };
+          }
+          render();
+        });
+      });
+    }
+
+    function bindComplete(task) {
+      document.querySelectorAll("[data-option]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const value = button.dataset.option;
+          const emptyIndex = app.blankAnswers.findIndex((entry) => !entry);
+          const targetIndex = emptyIndex === -1 ? app.blankAnswers.length : emptyIndex;
+          if (targetIndex >= task.blanks) {
+            app.feedback = { type: "neutral", text: "Alle Lücken sind belegt. Du kannst leeren oder prüfen." };
+            render();
+            return;
+          }
+          app.blankAnswers[targetIndex] = value;
+          app.selectedOptions.push(value);
+          app.feedback = { type: "neutral", text: "Produkt eingesetzt." };
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-blank]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const index = Number(button.dataset.blank);
+          const removed = app.blankAnswers[index];
+          if (!removed) return;
+          app.blankAnswers[index] = "";
+          app.selectedOptions = app.selectedOptions.filter((item) => item !== removed);
+          app.feedback = { type: "neutral", text: "Lücke wieder frei." };
+          render();
+        });
+      });
+
+      $("#clearComplete")?.addEventListener("click", () => {
+        app.blankAnswers = [];
+        app.selectedOptions = [];
+        app.feedback = { type: "neutral", text: "Lücken geleert." };
+        render();
+      });
+
+      $("#checkComplete")?.addEventListener("click", () => {
+        const filled = app.blankAnswers.filter(Boolean);
+        if (filled.length !== task.blanks) {
+          app.feedback = { type: "bad", text: "Es fehlen noch Produkte." };
+          render();
+          return;
+        }
+        const sortedAnswer = [...filled].sort().join("|");
+        const sortedCorrect = [...task.correct].sort().join("|");
+        if (sortedAnswer === sortedCorrect) {
+          app.feedback = { type: "good", text: task.explanation };
+          app.canAdvance = true;
+          popConfetti(12);
+        } else {
+          app.feedback = { type: "bad", text: "Noch nicht. Prüfe, welches Teilchen ein H+ verliert und welches eins gewinnt." };
+        }
+        render();
+      });
+    }
+
+    function bindError(task) {
+      document.querySelectorAll("[data-error]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const answer = button.dataset.error === "true";
+          if (answer === task.correct) {
+            const text = task.fix ? `${task.explanation} Richtig wäre: ${task.fix}.` : task.explanation;
+            app.feedback = { type: "good", text };
+            app.canAdvance = true;
+            popConfetti(10);
+          } else {
+            app.feedback = { type: "bad", text: "Noch nicht. Zähle, ob genau ein Proton Unterschied vorliegt." };
+          }
+          render();
+        });
+      });
+    }
+
+    function renderChallengeStart() {
+      const best = getLeaderboard()[0];
+      $("#stage").innerHTML = `
+        <section class="panel">
+          <div class="task-head">
+            <div class="task-title">
+              <h2>Protonen-Sprint</h2>
+              <p>90 Sekunden, schnelle Entscheidungen, Bonuspunkte für Serien.</p>
+            </div>
+            <span class="level-badge">Challenge</span>
+          </div>
+          <div class="challenge-head">
+            <div class="stat"><span>Zeit</span><strong>90s</strong></div>
+            <div class="stat"><span>Fragen</span><strong>${challengePool.length}</strong></div>
+            <div class="stat"><span>Bestwert</span><strong>${best ? best.score : 0}</strong></div>
+          </div>
+          <div class="action-row">
+            <button class="big-button orange" id="beginChallenge" type="button">Sprint starten</button>
+            <button class="ghost-button" id="challengeHome" type="button">Zurück zum Start</button>
+          </div>
+        </section>
+      `;
+      $("#beginChallenge")?.addEventListener("click", startChallenge);
+      $("#challengeHome")?.addEventListener("click", () => setView("home"));
+    }
+
+    function startChallenge() {
+      stopChallengeTimer();
+      const queue = shuffle(challengePool);
+      app.challenge = {
+        active: true,
+        score: 0,
+        streak: 0,
+        correct: 0,
+        total: 0,
+        time: 90,
+        duration: 90,
+        current: null,
+        queue,
+        timer: null,
+        feedback: "Los geht's."
+      };
+      app.challenge.current = nextChallengeQuestion();
+      app.challenge.timer = window.setInterval(() => {
+        app.challenge.time -= 1;
+        if (app.challenge.time <= 0) {
+          finishChallenge();
+          return;
+        }
+        renderChallenge();
+      }, 1000);
+      renderChallenge();
+    }
+
+    function nextChallengeQuestion() {
+      if (!app.challenge.queue.length) return null;
+      const question = app.challenge.queue.shift();
+      return { ...question, options: shuffle(question.options) };
+    }
+
+    function renderChallenge() {
+      const c = app.challenge;
+      if (!c.current) {
+        finishChallenge();
+        return;
+      }
+      const percent = Math.max(0, Math.round((c.time / c.duration) * 100));
+      $("#stage").innerHTML = `
+        <section class="panel">
+          <div class="challenge-head">
+            <div class="stat"><span>Zeit</span><strong>${c.time}</strong></div>
+            <div class="stat"><span>Punkte</span><strong>${c.score}</strong></div>
+            <div class="stat"><span>Serie</span><strong>${c.streak}</strong></div>
+          </div>
+          <div class="timer-bar" aria-hidden="true"><span style="width:${percent}%"></span></div>
+          <div class="task-head">
+            <div class="task-title">
+              <h2>${escapeHtml(c.current.q)}</h2>
+              <p>${escapeHtml(c.feedback)}</p>
+            </div>
+            <span class="level-badge">Sprint</span>
+          </div>
+          <div class="choice-grid">
+            ${c.current.options.map((option) => `
+              <button class="choice" type="button" data-challenge-answer="${escapeHtml(option)}">${escapeHtml(option)}</button>
+            `).join("")}
+          </div>
+          <div class="bottom-actions">
+            <button class="ghost-button" id="endChallenge" type="button">Sprint beenden</button>
+          </div>
+        </section>
+      `;
+      document.querySelectorAll("[data-challenge-answer]").forEach((button) => {
+        button.addEventListener("click", () => answerChallenge(button.dataset.challengeAnswer));
+      });
+      $("#endChallenge")?.addEventListener("click", finishChallenge);
+    }
+
+    function answerChallenge(answer) {
+      const c = app.challenge;
+      const correct = answer === c.current.answer;
+      c.total += 1;
+      if (correct) {
+        c.streak += 1;
+        c.correct += 1;
+        const bonus = c.streak >= 6 ? 60 : c.streak >= 3 ? 30 : 0;
+        c.score += 100 + bonus;
+        c.feedback = bonus ? `Richtig. Serienbonus +${bonus}.` : "Richtig.";
+        if (c.streak % 4 === 0) popConfetti(12);
+      } else {
+        c.streak = 0;
+        c.feedback = `Nicht ganz: ${c.current.hint}`;
+      }
+      c.current = nextChallengeQuestion();
+      if (!c.current) {
+        c.feedback = "Alle Sprint-Fragen geschafft.";
+        finishChallenge();
+        return;
+      }
+      renderChallenge();
+    }
+
+    function finishChallenge() {
+      stopChallengeTimer();
+      const c = app.challenge;
+      c.active = false;
+      saveScore(c.score, c.correct, c.total);
+      app.view = "results";
+      $("#stage").innerHTML = challengeResultTemplate(c);
+      bindResults();
+      popConfetti(22);
+    }
+
+    function stopChallengeTimer() {
+      if (app.challenge.timer) {
+        window.clearInterval(app.challenge.timer);
+        app.challenge.timer = null;
+      }
+    }
+
+    function resultTemplate() {
+      return `
+        <section class="panel">
+          <div class="task-head">
+            <div class="task-title">
+              <h2>Übungsrunde geschafft</h2>
+              <p>Du hast die wichtigsten Brönsted-Aufgabentypen einmal durchgespielt.</p>
+            </div>
+            <span class="level-badge">Fertig</span>
+          </div>
+          <div class="result-grid">
+            <div class="result-box"><strong>${practiceTasks.length}</strong><span>Aufgaben</span></div>
+            <div class="result-box"><strong>4</strong><span>Aufgabentypen</span></div>
+            <div class="result-box"><strong>H+</strong><span>im Blick</span></div>
+          </div>
+          ${leaderboardTemplate()}
+          <div class="action-row">
+            <button class="big-button primary" id="againPractice" type="button">Nochmal üben</button>
+            <button class="big-button orange" id="againChallenge" type="button">Challenge starten</button>
+            <button class="ghost-button" id="resultHome" type="button">Start</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function challengeResultTemplate(c) {
+      const accuracy = c.total ? Math.round((c.correct / c.total) * 100) : 0;
+      let rank = "solide";
+      if (c.score >= 1300) rank = "Protonen-Profi";
+      else if (c.score >= 800) rank = "reaktionssicher";
+      return `
+        <section class="panel">
+          <div class="task-head">
+            <div class="task-title">
+              <h2>${rank}</h2>
+              <p>Dein Sprint ist gespeichert. Die Bestenliste bleibt auf diesem Gerät erhalten.</p>
+            </div>
+            <span class="level-badge">Ergebnis</span>
+          </div>
+          <div class="result-grid">
+            <div class="result-box"><strong>${c.score}</strong><span>Punkte</span></div>
+            <div class="result-box"><strong>${accuracy}%</strong><span>Treffer</span></div>
+            <div class="result-box"><strong>${c.correct}</strong><span>richtig</span></div>
+          </div>
+          ${leaderboardTemplate()}
+          <div class="action-row">
+            <button class="big-button orange" id="againChallenge" type="button">Nochmal sprinten</button>
+            <button class="big-button primary" id="againPractice" type="button">Üben</button>
+            <button class="ghost-button" id="resultHome" type="button">Start</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function getLeaderboard() {
+      try {
+        return JSON.parse(localStorage.getItem("broenstedSprintScores") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveScore(score, correct, total) {
+      try {
+        const scores = getLeaderboard();
+        scores.push({
+          score,
+          correct,
+          total,
+          date: new Date().toLocaleDateString("de-DE")
+        });
+        const trimmed = scores.sort((a, b) => b.score - a.score).slice(0, 5);
+        localStorage.setItem("broenstedSprintScores", JSON.stringify(trimmed));
+      } catch {
+        // The app still works if local storage is unavailable.
+      }
+    }
+
+    function leaderboardTemplate() {
+      const scores = getLeaderboard();
+      if (!scores.length) {
+        return `
+          <div class="note-card" style="box-shadow:none;margin-bottom:18px;">
+            <h3>Bestenliste</h3>
+            <p style="margin:0;color:var(--muted);font-weight:800;">Noch kein Sprint gespeichert.</p>
+          </div>
+        `;
+      }
+      return `
+        <div class="note-card" style="box-shadow:none;margin-bottom:18px;">
+          <h3>Bestenliste</h3>
+          <div class="leaderboard">
+            ${scores.map((entry, index) => `
+              <div class="leader-row">
+                <span>${index + 1}</span>
+                <span>${escapeHtml(entry.date)}</span>
+                <span>${entry.score} Punkte</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindResults() {
+      $("#againPractice")?.addEventListener("click", () => setView("practice"));
+      $("#againChallenge")?.addEventListener("click", () => setView("challenge"));
+      $("#resultHome")?.addEventListener("click", () => setView("home"));
+    }
+
+    function popConfetti(count) {
+      const container = $("#confetti");
+      const colors = ["#f28c28", "#ffd166", "#1c6dd0", "#157f58"];
+      for (let i = 0; i < count; i += 1) {
+        const piece = document.createElement("span");
+        piece.className = "piece";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.top = `${Math.random() * 24}%`;
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = `${Math.random() * 0.18}s`;
+        container.appendChild(piece);
+        window.setTimeout(() => piece.remove(), 1200);
+      }
+    }
+
+    $("#homeButton").addEventListener("click", () => setView("home"));
+    $("#practiceButton").addEventListener("click", () => setView("practice"));
+    $("#challengeButton").addEventListener("click", () => setView("challenge"));
+
+    render();
+  </script>
+</body>
+</html>
